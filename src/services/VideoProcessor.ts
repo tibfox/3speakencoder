@@ -749,10 +749,13 @@ export class VideoProcessor {
     // 9. 🚨 MASSIVE FRAME COUNT: Optimize for processing speed
     const hasIssue = probe.issues.find(i => i.type === 'massive_frame_count');
     if (hasIssue) {
-      // Enable multi-threading and fast encoding options
+      // Over 50,000 frames is any 30 fps video from about 28 minutes, so this is
+      // not a rare case: keep it watchable. Not 'ultrafast' and no '-tune
+      // fastdecode': at our bitrates they gave big blocks (no deblocking, no
+      // CABAC, no B-frames). 'veryfast' is close to 'medium' in quality and
+      // still faster; the timeout is 4x for these videos.
       strategy.extraOptions.push('-threads', '0'); // Use all available CPU cores
-      strategy.extraOptions.push('-preset', 'ultrafast'); // Fastest encoding preset
-      strategy.extraOptions.push('-tune', 'fastdecode'); // Optimize for fast decoding
+      strategy.extraOptions.push('-preset', 'veryfast');
       reasons.push('massive frame count - optimize for speed');
     }
 
